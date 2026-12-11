@@ -434,7 +434,9 @@ export const mutateRowTypes = (selectedDB: string | undefined, replaceObj: any, 
                     // converting normal types 
                     switch (m.type) {
                         case "date":
-                            useObj[m.key] = new Date(useObj[m.key]).toISOString();
+                            if (useObj[m.key] !== undefined) {
+                                useObj[m.key] = new Date(useObj[m.key]).toISOString();
+                            }
                             break;
                         default:
                         // useObj[m.key] = useObj[m.key];

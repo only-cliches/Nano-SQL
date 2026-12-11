@@ -12,6 +12,26 @@ import * as path from "path";
 
 describe("Testing Other Features", () => {
 
+    it("Selects rows with omitted date columns", async () => {
+        const nSQL = new nanoSQL();
+        await nSQL.connect({
+            id: "optional-date",
+            mode: "TEMP",
+            tables: [{
+                name: "events",
+                model: {
+                    "id:int": { pk: true },
+                    "published:date": {}
+                }
+            }]
+        });
+
+        const published = "2020-01-02T03:04:05.000Z";
+        await nSQL.selectTable("events").query("upsert", [{ id: 1 }, { id: 2, published }]).exec();
+        const rows = await nSQL.query("select").orderBy(["id ASC"]).exec();
+        expect(rows.map(row => row.published)).to.deep.equal([undefined, published]);
+    });
+
     it("Select Equals", (done: MochaDone) => {
         nSQLDefault([
             { id: 50 }
